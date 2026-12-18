@@ -35,7 +35,7 @@ class GodotPositionReportingProcessor extends AudioWorkletProcessor {
 				name: 'reset',
 				defaultValue: 0,
 				minValue: 0,
-				maxValue: 1,
+				maxValue: 65535,
 				automationRate: 'k-rate',
 			},
 		];
@@ -43,11 +43,15 @@ class GodotPositionReportingProcessor extends AudioWorkletProcessor {
 
 	constructor(...args) {
 		super(...args);
+		this.playbackId = 0;
 		this.position = 0;
 	}
 
 	process(inputs, _outputs, parameters) {
-		if (parameters['reset'][0] > 0) {
+		// Reset once per sound, then count every audio block from the first one.
+		const playbackId = parameters['reset'][0];
+		if (playbackId !== this.playbackId) {
+			this.playbackId = playbackId;
 			this.position = 0;
 		}
 
